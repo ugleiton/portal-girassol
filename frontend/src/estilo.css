@@ -37,7 +37,8 @@ input, select, textarea { width: 100%; min-height: 44px; padding: 9px 12px; font
 textarea { min-height: 92px; resize: vertical }
 .marcar { display: flex; gap: 10px; align-items: center; min-height: 44px }
 input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--semente) }
-.selo { display: inline-block; border-radius: 20px; padding: 2px 10px; font-size: 14px; font-weight: 700; background: var(--sol-claro) }
+.sair { margin-left: auto }
+.selo { display: inline-block; justify-self: start; border-radius: 20px; padding: 2px 10px; font-size: 14px; font-weight: 700; background: var(--sol-claro) }
 .selo.folha { background: var(--folha-claro); color: var(--folha) } .selo.alerta { background: var(--alerta-claro); color: var(--alerta) }
 .aviso { border-radius: 14px; padding: 12px 14px; background: var(--folha-claro); color: #24420d; margin: 0 }
 .aviso.erro { background: var(--alerta-claro); color: #6d2d04 }
@@ -52,7 +53,7 @@ table { width: 100%; border-collapse: collapse } th, td { text-align: left; padd
 .abas button[aria-selected="true"] { background: var(--sol) }
 .presenca { display: flex; gap: 6px } .presenca button { min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 1.5px solid #cfae55; background: #fff; font: 700 15px Nunito, sans-serif; color: inherit; cursor: pointer }
 .presenca button[aria-pressed="true"] { background: var(--semente); color: #fff; border-color: var(--semente) }
-.encontro { display: grid; gap: 8px; grid-template-columns: 150px 110px 110px 120px minmax(160px, 1fr) auto; align-items: end }
+.encontro { display: grid; gap: 8px; grid-template-columns: 170px 110px 110px 120px minmax(160px, 1fr) auto; align-items: end }
 .momento { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) 100px }
 .momento textarea { grid-column: 1 / -1; min-height: 64px }
 @media (max-width: 760px) { .encontro { grid-template-columns: 1fr 1fr } }

@@ -64,7 +64,7 @@ export function Criancas() {
                 ))}
                 <div className="linha">
                   <button className="botao claro" onClick={() => setFicha(v)}>Editar ficha</button>
-                  {periodo && (
+                  {periodo && !v.turmas.some((t) => t.startsWith(`${periodo.nome}: `)) && (
                     <button className="botao claro" disabled={acao.ocupado} onClick={() => acao.executar(async () => {
                       setAviso("");
                       await chamar("POST", "/inscricoes", { crianca_id: v.crianca.id, periodo_id: periodo.id });

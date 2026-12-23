@@ -13,3 +13,10 @@ testes-backend:
     - uv run ruff check .
     - uv run ruff format --check .
     - uv run pytest
+
+telas:
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build

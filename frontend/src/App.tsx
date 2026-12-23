@@ -60,8 +60,8 @@ export function App() {
       <header className="topo">
         <div>
           <NavLink className="marca" to="/"><img src="/girassol.svg" alt="" />Portal Girassol</NavLink>
-          <nav aria-label="Menu">{menu.map(([para, nome]) => <NavLink key={para} to={para}>{nome}</NavLink>)}</nav>
-          <button className="botao claro" onClick={() => chamar("POST", "/acesso/sair").finally(carregar)}>Sair</button>
+          {menu.length > 0 && <nav aria-label="Menu">{menu.map(([para, nome]) => <NavLink key={para} to={para}>{nome}</NavLink>)}</nav>}
+          <button className="botao claro sair" onClick={() => chamar("POST", "/acesso/sair").finally(carregar)}>Sair</button>
         </div>
       </header>
       {usuario.tipo === "responsavel" ? (

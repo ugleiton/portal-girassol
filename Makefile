@@ -1,4 +1,4 @@
-.PHONY: subir parar testar formatar simular
+.PHONY: demonstracao subir parar testar formatar simular
 subir:
 	docker compose up -d --build --wait
 parar:
@@ -9,3 +9,5 @@ formatar:
 	cd backend && uv run ruff check --fix . && uv run ruff format .
 simular:
 	cd backend && uv run portal-importar --pasta "$(PASTA)"
+demonstracao:
+	docker compose exec api portal-demonstracao

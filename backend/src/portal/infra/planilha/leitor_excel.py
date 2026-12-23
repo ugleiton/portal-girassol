@@ -53,9 +53,7 @@ def _ler_respostas(linhas: list[tuple], planilha: PlanilhaAno) -> None:
     restricao, observacao = coluna("informe se a crianca"), coluna("compartilhe conosco")
     aceite = next(i for i, c in enumerate(cabecalho) if "aceito os termos" in c)
     colunas_crianca = [
-        i
-        for i, c in enumerate(cabecalho)
-        if c.startswith("nome completo") and i != responsavel
+        i for i, c in enumerate(cabecalho) if c.startswith("nome completo") and i != responsavel
     ]
     for numero, linha in enumerate(linhas[1:], start=2):
         if not linha[responsavel]:
