@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { chamar, ErroApi, type Usuario } from "./api";
 import { Aviso, LinkGitHub, MinhaSenha } from "./ui";
@@ -62,7 +62,11 @@ export function App() {
         <div>
           <NavLink className="marca" to="/"><img src="/girassol.svg" alt="" />Portal Girassol</NavLink>
           {menu.length > 0 && <nav aria-label="Menu">{menu.map(([para, nome]) => <NavLink key={para} to={para}>{nome}</NavLink>)}</nav>}
-          <button className="botao claro sair" onClick={() => chamar("POST", "/acesso/sair").finally(carregar)}>Sair</button>
+          <MenuPerfil
+            usuario={usuario}
+            sair={() => void chamar("POST", "/acesso/sair").finally(carregar)}
+            trocarSenha={() => setSenha(true)}
+          />
         </div>
       </header>
       {usuario.tipo === "responsavel" ? (
@@ -89,10 +93,47 @@ export function App() {
         </Routes>
       )}
       <footer className="rodape">
-        {usuario.tipo === "equipe" && <button className="botao claro" onClick={() => setSenha(true)}>Trocar minha senha</button>}
         <LinkGitHub />
       </footer>
       {senha && <MinhaSenha fechar={() => setSenha(false)} />}
     </>
+  );
+}
+
+function MenuPerfil({ usuario, sair, trocarSenha }: { usuario: Usuario; sair: () => void; trocarSenha: () => void }) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const clique = (e: PointerEvent) => {
+      if (!caixa.current?.contains(e.target as Node)) setAberto(false);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAberto(false);
+      botao.current?.focus();
+    };
+    document.addEventListener("pointerdown", clique);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", clique);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [aberto]);
+  return (
+    <div className="perfil" ref={caixa}>
+      <button ref={botao} className="botao claro" aria-expanded={aberto} aria-label={`Perfil de ${usuario.nome}`} onClick={() => setAberto(!aberto)}>
+        <span className="nome">{usuario.nome.split(" ")[0]}</span>
+        <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m1 1.5 5 5 5-5" /></svg>
+      </button>
+      {aberto && (
+        <div className="opcoes">
+          <b>{usuario.nome}</b>
+          {usuario.tipo === "equipe" && <button onClick={() => { setAberto(false); trocarSenha(); }}>Trocar senha</button>}
+          <button onClick={sair}>Sair</button>
+        </div>
+      )}
+    </div>
   );
 }
