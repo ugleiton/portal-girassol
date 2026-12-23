@@ -32,7 +32,7 @@ Com ele dá para:
 - **fazer a chamada** com contatos, alergias e restrições de cada criança à mão;
 - **imprimir em PDF** o plano de aula, o cronograma e a lista da turma.
 
-Cada pessoa entra e vê só o que é seu:
+Cada perfil tem as suas telas:
 
 | Quem | O que faz |
 |---|---|
