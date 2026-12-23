@@ -109,7 +109,7 @@ def test_copiar_cronograma_para_outro_ano_mantem_o_dia_da_semana(gestor, cena, p
     assert gestor.post(f"{url}/copia", json=corpo).status_code == 409
 
 
-def test_plano_de_aula_rascunho_pronto_copia_e_impressao(gestor, cena):
+def test_plano_de_aula_rascunho_pronto_copia_e_impressao(gestor, cena, periodo):
     nina, otto, encontro_id = cena["nina"], cena["otto"], cena["encontros"][0]["id"]
     novo = {"turma_id": cena["turma"], "encontro_id": encontro_id}
     assert otto.post("/api/planos", json=novo).status_code == 403
@@ -127,6 +127,12 @@ def test_plano_de_aula_rascunho_pronto_copia_e_impressao(gestor, cena):
     assert (visto["tema"], visto["minutos_do_encontro"]) == ("Cuidar da natureza", 60)
     assert visto["pode_editar"] is False and visto["plano"]["materiais"] == ["Sementes"]
     assert otto.put(url, json=conteudo).status_code == 403
+
+    da_turma = {"turma_id": cena["turma"]}
+    assert [v["tema"] for v in ok(nina.get("/api/planos", params=da_turma))] == [visto["tema"]]
+    assert otto.get("/api/planos", params=da_turma).status_code == 403
+    outra = {"turma_id": periodo["turmas"]["C"]["id"]}
+    assert ok(gestor.get("/api/planos", params=outra)) == []
 
     copia = {**novo, "copiar_de": visto["plano"]["id"]}
     id_copia = ok(gestor.post("/api/planos", json=copia))["id"]

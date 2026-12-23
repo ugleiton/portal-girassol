@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { anos, celular, chamar, criancas, dia, hoje, hora, useDados, type Aluno, type Cronograma, type Encontro, type TurmaVista } from "../api";
 import { Aviso, Carregando, Imprimir, useAcao } from "../ui";
 import { EditorCronograma } from "./EditorCronograma";
+import { PlanosDaTurma } from "./Planos";
 
 export function MinhasTurmas() {
   const { dados, erro } = useDados<TurmaVista[]>("/minhas-turmas");
@@ -29,12 +30,15 @@ export function MinhasTurmas() {
   );
 }
 
-const ABAS = { criancas: "Crianças", chamada: "Chamada", cronograma: "Cronograma", frequencia: "Frequência" };
+const ABAS = { criancas: "Crianças", chamada: "Chamada", cronograma: "Cronograma", planos: "Planos", frequencia: "Frequência" };
 type Aba = keyof typeof ABAS;
 
 export function PaginaTurma({ gestor }: { gestor: boolean }) {
   const { id = "" } = useParams();
-  const [aba, setAba] = useState<Aba>("criancas");
+  // A aba fica no endereço para o botão voltar do navegador retornar a ela.
+  const [busca, setBusca] = useSearchParams();
+  const pedida = busca.get("aba") ?? "";
+  const aba: Aba = pedida in ABAS ? (pedida as Aba) : "criancas";
   const cronograma = useDados<Cronograma>(`/turmas/${id}/cronograma`);
   const alunos = useDados<Aluno[]>(`/turmas/${id}/criancas`);
   if (!cronograma.dados || !alunos.dados) return <main><Carregando erro={cronograma.erro ?? alunos.erro} /></main>;
@@ -44,7 +48,7 @@ export function PaginaTurma({ gestor }: { gestor: boolean }) {
       <div><Link to="/turmas">Turmas</Link><h1>{c.turma}</h1><span>{c.periodo} · {criancas(alunos.dados.length)}</span></div>
       <div className="abas" role="tablist">
         {(Object.keys(ABAS) as Aba[]).map((a) => (
-          <button key={a} role="tab" aria-selected={aba === a} onClick={() => setAba(a)}>{ABAS[a]}</button>
+          <button key={a} role="tab" aria-selected={aba === a} onClick={() => setBusca({ aba: a }, { replace: true })}>{ABAS[a]}</button>
         ))}
       </div>
       {aba === "criancas" && <Lista id={id} alunos={alunos.dados} />}
@@ -52,6 +56,7 @@ export function PaginaTurma({ gestor }: { gestor: boolean }) {
       {aba === "cronograma" && (gestor
         ? <EditorCronograma cronograma={c} recarregar={cronograma.recarregar} />
         : <VerCronograma c={c} />)}
+      {aba === "planos" && <PlanosDaTurma turma={id} />}
       {aba === "frequencia" && <Frequencia id={id} />}
     </main>
   );

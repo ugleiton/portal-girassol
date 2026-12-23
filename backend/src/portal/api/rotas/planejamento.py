@@ -131,9 +131,13 @@ async def lista_pdf(
 
 @rota.get("/planos")
 async def listar_planos(
-    quem: Quem, s: S, tema_id: str | None = None, meus: bool = False
+    quem: Quem,
+    s: S,
+    tema_id: str | None = None,
+    meus: bool = False,
+    turma_id: str | None = None,
 ) -> list[PlanoVista]:
-    return await s.planejamento.listar_planos(quem, tema_id, meus)
+    return await s.planejamento.listar_planos(quem, tema_id, meus, turma_id)
 
 
 @rota.post("/planos", status_code=201)

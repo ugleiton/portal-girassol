@@ -49,14 +49,14 @@ table { width: 100%; border-collapse: collapse } th, td { text-align: left; padd
 .coluna.alvo { outline: 3px dashed var(--semente) }
 .coluna .cartao { padding: 10px 12px; gap: 6px; border-radius: 14px }
 .abas { display: flex; gap: 6px; overflow-x: auto; border-bottom: 2px solid var(--sol) }
-.abas button { border: 0; background: none; font: 700 16px Nunito, sans-serif; color: inherit; padding: 12px 14px; cursor: pointer; border-radius: 12px 12px 0 0; white-space: nowrap }
+.abas button { flex: none; border: 0; background: none; font: 700 16px Nunito, sans-serif; color: inherit; padding: 12px 14px; cursor: pointer; border-radius: 12px 12px 0 0; white-space: nowrap }
 .abas button[aria-selected="true"] { background: var(--sol) }
 .presenca { display: flex; gap: 6px } .presenca button { min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 1.5px solid #cfae55; background: #fff; font: 700 15px Nunito, sans-serif; color: inherit; cursor: pointer }
 .presenca button[aria-pressed="true"] { background: var(--semente); color: #fff; border-color: var(--semente) }
 .encontro { display: grid; gap: 8px; grid-template-columns: 170px 110px 110px 120px minmax(160px, 1fr) auto; align-items: end }
 .momento { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) 100px }
 .momento textarea { grid-column: 1 / -1; min-height: 64px }
-@media (max-width: 760px) { .encontro { grid-template-columns: 1fr 1fr } }
+@media (max-width: 760px) { .abas { gap: 0 } .abas button { padding: 12px 9px; font-size: 15px } .encontro { grid-template-columns: 1fr 1fr } }
 dialog { border: 0; border-radius: 22px; padding: 22px; width: min(94vw, 560px); max-height: 92vh; color: inherit; background: var(--creme) }
 dialog::backdrop { background: #43290f99 } dialog > form, dialog > div { display: grid; gap: 14px }
 .entrada { min-height: 100vh; background: var(--sol); padding: 20px 16px 48px; display: grid; justify-items: center; align-content: start }

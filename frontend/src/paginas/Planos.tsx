@@ -21,14 +21,7 @@ export function Planos() {
       {!dados ? <Carregando erro={erro} /> : !dados.length ? <p>Nenhum plano por aqui ainda.</p> : (
         <div className="grade">
           {dados.map((v) => (
-            <article className="cartao" key={v.plano.id}>
-              <div className="linha entre"><h2>{v.tema}</h2><span className={v.plano.status === "pronto" ? "selo folha" : "selo"}>{v.plano.status === "pronto" ? "Pronto" : "Rascunho"}</span></div>
-              <div>{v.turma} · {v.data ? dia(v.data) : v.periodo}<br />Por {v.autor}</div>
-              <div className="linha">
-                <Link className="botao claro" to={`/planos/${v.plano.id}`}>{v.pode_editar ? "Abrir" : "Ver"}</Link>
-                <button className="botao claro" onClick={() => setNovo({ copiar: v })}>Copiar</button>
-              </div>
-            </article>
+            <CartaoPlano key={v.plano.id} v={v} copiar={() => setNovo({ copiar: v })} />
           ))}
         </div>
       )}
@@ -37,10 +30,50 @@ export function Planos() {
   );
 }
 
-function NovoPlano({ copiar, fechar }: { copiar?: PlanoVista; fechar: () => void }) {
+function CartaoPlano({ v, copiar }: { v: PlanoVista; copiar: () => void }) {
+  const pronto = v.plano.status === "pronto";
+  return (
+    <article className="cartao">
+      <div className="linha entre"><h2>{v.tema}</h2><span className={pronto ? "selo folha" : "selo"}>{pronto ? "Pronto" : "Rascunho"}</span></div>
+      <div>{v.turma} · {v.data ? dia(v.data) : v.periodo}<br />Por {v.autor}</div>
+      <div className="linha">
+        <Link className="botao claro" to={`/planos/${v.plano.id}`}>{v.pode_editar ? "Abrir" : "Ver"}</Link>
+        <a className="botao claro" href={`/api/planos/${v.plano.id}/pdf`} target="_blank" rel="noreferrer">Imprimir</a>
+        <button className="botao claro" onClick={copiar}>Copiar</button>
+      </div>
+    </article>
+  );
+}
+
+/** Planos preparados para uma turma, a partir da próxima aula. */
+export function PlanosDaTurma({ turma }: { turma: string }) {
+  const { dados, erro } = useDados<PlanoVista[]>(`/planos?turma_id=${turma}`);
+  const [novo, setNovo] = useState<{ copiar?: PlanoVista } | null>(null);
+  if (!dados) return <Carregando erro={erro} />;
+  const futuro = (v: PlanoVista) => !v.data || v.data >= hoje();
+  const grupos: [string, PlanoVista[]][] = [
+    ["Próximas aulas", dados.filter(futuro).reverse()], // a API devolve do mais recente ao mais antigo
+    ["Aulas passadas", dados.filter((v) => !futuro(v))],
+  ];
+  return (
+    <>
+      <div><button className="botao" onClick={() => setNovo({})}>Novo plano</button></div>
+      {!dados.length && <p>Nenhum plano de aula para esta turma ainda.</p>}
+      {grupos.map(([titulo, planos]) => planos.length > 0 && (
+        <section key={titulo} style={{ display: "grid", gap: 12 }}>
+          <h2>{titulo}</h2>
+          <div className="grade">{planos.map((v) => <CartaoPlano key={v.plano.id} v={v} copiar={() => setNovo({ copiar: v })} />)}</div>
+        </section>
+      ))}
+      {novo && <NovoPlano copiar={novo.copiar} turmaInicial={novo.copiar ? "" : turma} fechar={() => setNovo(null)} />}
+    </>
+  );
+}
+
+function NovoPlano({ copiar, turmaInicial = "", fechar }: { copiar?: PlanoVista; turmaInicial?: string; fechar: () => void }) {
   const navegar = useNavigate();
   const turmas = useDados<TurmaVista[]>("/minhas-turmas");
-  const [turma, setTurma] = useState("");
+  const [turma, setTurma] = useState(turmaInicial);
   const [encontro, setEncontro] = useState("");
   const [modelo, setModelo] = useState(copiar?.plano.id ?? "");
   const cronograma = useDados<Cronograma>(turma ? `/turmas/${turma}/cronograma` : null);

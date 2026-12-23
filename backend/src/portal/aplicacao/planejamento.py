@@ -218,11 +218,18 @@ class Planejamento(CasosDeUso):
     # Planos de aula
 
     async def listar_planos(
-        self, quem: Usuario, tema_id: str | None = None, so_meus: bool = False
+        self,
+        quem: Usuario,
+        tema_id: str | None = None,
+        so_meus: bool = False,
+        turma_id: str | None = None,
     ) -> list[PlanoVista]:
         """Planos prontos de todos e rascunhos do próprio autor."""
         self.exigir_equipe(quem)
         filtro = {"tema_id": tema_id} if tema_id else {}
+        if turma_id:
+            await self.turma_permitida(quem, turma_id)
+            filtro["turma_id"] = turma_id
         planos = [
             p
             for p in await self.dados.planos.listar(**filtro)
