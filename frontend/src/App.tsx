@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { chamar, ErroApi, type Usuario } from "./api";
-import { Aviso, LinkGitHub } from "./ui";
+import { Aviso, LinkGitHub, MinhaSenha } from "./ui";
 import { Criancas } from "./paginas/Criancas";
 import { Encaixe } from "./paginas/Encaixe";
 import { EntrarEquipe, EntrarFamilia, TrocarSenha } from "./paginas/Entrar";
@@ -15,6 +15,7 @@ import { MinhasTurmas, PaginaTurma } from "./paginas/Turmas";
 export function App() {
   const [usuario, setUsuario] = useState<Usuario | null | undefined>(undefined);
   const [erro, setErro] = useState("");
+  const [senha, setSenha] = useState(false);
   const carregar = useCallback(async () => {
     try {
       setUsuario(await chamar<Usuario>("GET", "/acesso/eu"));
@@ -87,7 +88,11 @@ export function App() {
           <Route path="*" element={<Navigate to="/turmas" replace />} />
         </Routes>
       )}
-      <footer className="rodape"><LinkGitHub /></footer>
+      <footer className="rodape">
+        {usuario.tipo === "equipe" && <button className="botao claro" onClick={() => setSenha(true)}>Trocar minha senha</button>}
+        <LinkGitHub />
+      </footer>
+      {senha && <MinhaSenha fechar={() => setSenha(false)} />}
     </>
   );
 }

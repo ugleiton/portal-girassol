@@ -141,3 +141,29 @@ def test_responsavel_so_alcanca_os_proprios_filhos(portal, clara, periodo):
     corpo = {"periodo_id": periodo["id"], "criancas": [{"crianca_id": bia}], "aceite": True}
     assert davi.post("/api/meus/inscricoes", json=corpo).status_code == 404
     assert ok(davi.get("/api/meus"))["filhos"] == []
+
+
+def test_gestor_redefine_a_senha_da_equipe(portal, gestor):
+    dados = {"nome": "Nina Prado", "celular": "64900000200", "perfis": ["instrutor"]}
+    nina = ok(gestor.post("/api/equipe", json={**dados, "senha": SENHA}))
+    url = f"/api/equipe/{nina['id']}/senha"
+    sessao = portal.equipe("64900000200")
+    assert sessao.put(url, json={"senha": "outra-senha"}).status_code == 403
+
+    def entrar_equipe(senha):
+        corpo = {"celular": "64900000200", "senha": senha}
+        return portal.navegador().post("/api/acesso/equipe", json=corpo)
+
+    for _ in range(5):
+        entrar_equipe("errada")
+    assert entrar_equipe("senha-nova-1").status_code == 429
+
+    assert gestor.put(url, json={"senha": "curta"}).status_code == 422
+    ok(gestor.put(url, json={"senha": "redefinida-1"}))
+    assert sessao.get("/api/minhas-turmas").status_code == 401  # saiu de onde estava
+    assert entrar_equipe("senha-nova-1").status_code == 401
+    ok(entrar_equipe("redefinida-1"))  # o bloqueio também foi retirado
+    assert ok(gestor.get("/api/equipe"))[1]["trocar_senha"] is True
+
+    eu = ok(gestor.get("/api/acesso/eu"))["id"]
+    assert gestor.put(f"/api/equipe/{eu}/senha", json={"senha": "outra-senha"}).status_code == 422

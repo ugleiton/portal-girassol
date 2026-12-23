@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ErroApi } from "./api";
+import { chamar, ErroApi } from "./api";
 
 export function LinkGitHub() {
   return (
@@ -130,5 +130,59 @@ export function FichaCrianca({
         <button type="button" className="botao claro" onClick={fechar}>Voltar</button>
       </div>
     </form>
+  );
+}
+
+/** Pede a senha duas vezes; o formulário só é enviado quando as duas são iguais. */
+export function SenhaDupla({ rotulo, dica, mudar }: { rotulo: string; dica?: string; mudar: (senha: string) => void }) {
+  const [senha, setSenha] = useState("");
+  const [repetida, setRepetida] = useState("");
+  const [visivel, setVisivel] = useState(false);
+  const repetir = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    repetir.current?.setCustomValidity(senha === repetida ? "" : "As duas senhas precisam ser iguais.");
+  }, [senha, repetida]);
+  const tipo = visivel ? "text" : "password";
+  return (
+    <>
+      <Campo rotulo={rotulo} dica={dica}>
+        <input type={tipo} required minLength={8} autoComplete="new-password" value={senha}
+          onChange={(e) => { setSenha(e.target.value); mudar(e.target.value); }} />
+      </Campo>
+      <Campo rotulo="Digite a senha novamente">
+        <input ref={repetir} type={tipo} required autoComplete="new-password" value={repetida} onChange={(e) => setRepetida(e.target.value)} />
+      </Campo>
+      <label className="marcar"><input type="checkbox" checked={visivel} onChange={(e) => setVisivel(e.target.checked)} />Mostrar a senha</label>
+    </>
+  );
+}
+
+export function MinhaSenha({ fechar }: { fechar: () => void }) {
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
+  const [pronto, setPronto] = useState(false);
+  const { ocupado, erro, executar } = useAcao();
+  return (
+    <Dialogo titulo="Trocar minha senha" fechar={fechar}>
+      {pronto ? (
+        <>
+          <Aviso>Senha trocada.</Aviso>
+          <button className="botao" onClick={fechar}>Fechar</button>
+        </>
+      ) : (
+        <form style={{ display: "grid", gap: 14 }} onSubmit={(e) => {
+          e.preventDefault();
+          void executar(() => chamar("POST", "/acesso/senha", { atual, nova })).then((ok) => ok && setPronto(true));
+        }}>
+          <Campo rotulo="Senha atual">
+            <input type="password" required autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} />
+          </Campo>
+          <SenhaDupla rotulo="Nova senha" dica="Ao menos 8 caracteres." mudar={setNova} />
+          <Aviso erro>{erro}</Aviso>
+          <div className="linha"><button className="botao" disabled={ocupado}>Trocar senha</button>
+            <button type="button" className="botao claro" onClick={fechar}>Voltar</button></div>
+        </form>
+      )}
+    </Dialogo>
   );
 }

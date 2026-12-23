@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { chamar } from "../api";
-import { Aviso, Campo, LinkGitHub, useAcao } from "../ui";
+import { Aviso, Campo, LinkGitHub, SenhaDupla, useAcao } from "../ui";
 
 type Props = { entrou: () => Promise<void> };
 
@@ -104,9 +104,7 @@ export function TrocarSenha({ entrou }: Props) {
       <Campo rotulo="Senha inicial">
         <input required type="password" autoComplete="current-password" value={d.atual} onChange={(e) => setD({ ...d, atual: e.target.value })} />
       </Campo>
-      <Campo rotulo="Nova senha" dica="Ao menos 8 caracteres.">
-        <input required type="password" minLength={8} autoComplete="new-password" value={d.nova} onChange={(e) => setD({ ...d, nova: e.target.value })} />
-      </Campo>
+      <SenhaDupla rotulo="Nova senha" dica="Ao menos 8 caracteres." mudar={(nova) => setD({ ...d, nova })} />
       <Aviso erro>{erro}</Aviso>
       <button className="botao largo" disabled={ocupado}>Salvar e entrar</button>
     </Capa>

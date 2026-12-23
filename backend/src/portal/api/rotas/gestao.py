@@ -77,7 +77,10 @@ class MembroAlterado(BaseModel):
     celular: str = Field(max_length=30)
     perfis: list[Perfil]
     ativo: bool
-    senha: str | None = Field(None, max_length=200)
+
+
+class SenhaNova(BaseModel):
+    senha: str = Field(max_length=200)
 
 
 class MembroSaida(BaseModel):
@@ -228,6 +231,11 @@ async def criar_membro(corpo: MembroNovo, quem: Quem, s: S) -> MembroSaida:
 @rota.put("/equipe/{id}")
 async def alterar_membro(id: str, corpo: MembroAlterado, quem: Quem, s: S) -> MembroSaida:
     return _membro(await s.acesso.alterar_membro(quem, id, **corpo.model_dump()))
+
+
+@rota.put("/equipe/{id}/senha", status_code=204)
+async def redefinir_senha(id: str, corpo: SenhaNova, quem: Quem, s: S):
+    await s.acesso.redefinir_senha(quem, id, corpo.senha)
 
 
 @rota.get("/historico")

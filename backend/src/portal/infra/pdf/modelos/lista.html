@@ -3,7 +3,7 @@
 {% block rodape %}Turma {{ turma }}{% if completa %} · Uso interno: contém dados das crianças{% endif %}{% endblock %}
 {% block corpo %}
 <h1>Nossa turma</h1>
-<p class="sub">Turma {{ turma }} · {{ periodo }} · {{ alunos|length }} crianças<br>
+<p class="sub">Turma {{ turma }} · {{ periodo }} · {{ alunos|length }} {{ "criança" if alunos|length == 1 else "crianças" }}<br>
 Aula de {{ data.strftime("%d/%m/%Y") if data else "____/____/______" }}</p>
 <table style="margin-top:6mm">
 <thead><tr><th style="width:14mm"></th><th>Nome</th><th style="width:14mm">Idade</th>{% if completa %}<th style="width:58mm">Responsáveis</th>{% endif %}</tr></thead>

@@ -174,7 +174,6 @@ class Acesso(CasosDeUso):
         celular: str,
         perfis: list[Perfil],
         ativo: bool,
-        senha: str | None = None,
     ) -> Membro:
         self.exigir_gestor(quem)
         antes = achado(await self.dados.equipe.obter(id), "Equipe")
@@ -184,16 +183,29 @@ class Acesso(CasosDeUso):
             id=id,
             nome=self._nome(nome),
             celular=ler_celular(celular),
-            senha_hash=self._cifrar_senha(senha) if senha else antes.senha_hash,
+            senha_hash=antes.senha_hash,
             perfis=perfis,
             ativo=ativo,
-            trocar_senha=bool(senha) or antes.trocar_senha,
+            trocar_senha=antes.trocar_senha,
         )
         await self.dados.equipe.salvar(membro)
-        if senha or not ativo:
+        if not ativo:
             await self.dados.sessoes.apagar(usuario_id=id)
         await self.registrar(quem, "membro alterado", id, membro.nome)
         return membro
+
+    async def redefinir_senha(self, quem: Usuario, id: str, senha: str) -> None:
+        """Dá uma nova senha inicial, que a pessoa troca ao entrar."""
+        self.exigir_gestor(quem)
+        if id == quem.id:
+            raise RegraViolada("Para a sua senha, use a opção Trocar minha senha.")
+        membro = achado(await self.dados.equipe.obter(id), "Equipe")
+        membro.senha_hash, membro.trocar_senha = self._cifrar_senha(senha), True
+        await self.dados.equipe.salvar(membro)
+        await self.dados.sessoes.apagar(usuario_id=id)
+        # Quem esqueceu a senha costuma estar bloqueado por tentativas.
+        await self.limite.limpar(f"equipe:{membro.celular}")
+        await self.registrar(quem, "senha redefinida", id, membro.nome)
 
     async def desfazer_acesso(self, quem: Usuario, responsavel_id: str) -> None:
         """Apaga o CPF registrado; o próximo acesso registra outro."""

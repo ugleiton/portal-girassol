@@ -115,6 +115,7 @@ export const hora = (h: string) => h.slice(0, 5);
 export const celular = (n: string | null) =>
   n && n.length === 11 ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}` : (n ?? "sem celular");
 export const anos = (n: number | null) => (n === null ? "idade a conferir" : n === 1 ? "1 ano" : `${n} anos`);
+export const criancas = (n: number) => (n === 1 ? "1 criança" : `${n} crianças`);
 export const nomeTurma = (t: Turma) => `${t.letra} - ${t.faixa}`;
 export function hoje() {
   const d = new Date();

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { anos, celular, chamar, dia, hoje, hora, useDados, type Aluno, type Cronograma, type Encontro, type TurmaVista } from "../api";
+import { anos, celular, chamar, criancas, dia, hoje, hora, useDados, type Aluno, type Cronograma, type Encontro, type TurmaVista } from "../api";
 import { Aviso, Carregando, Imprimir, useAcao } from "../ui";
 import { EditorCronograma } from "./EditorCronograma";
 
@@ -19,7 +19,7 @@ export function MinhasTurmas() {
             {dados.filter((t) => t.periodo === p).map((t) => (
               <Link key={t.id} to={`/turmas/${t.id}`} className="cartao" style={{ textDecoration: "none", color: "inherit" }}>
                 <h2>{t.nome}</h2>
-                <div>{t.criancas} crianças<br />{t.instrutores.join(", ") || "Sem instrutor"}</div>
+                <div>{criancas(t.criancas)}<br />{t.instrutores.join(", ") || "Sem instrutor"}</div>
               </Link>
             ))}
           </div>
@@ -41,7 +41,7 @@ export function PaginaTurma({ gestor }: { gestor: boolean }) {
   const c = cronograma.dados;
   return (
     <main>
-      <div><Link to="/turmas">Turmas</Link><h1>{c.turma}</h1><span>{c.periodo} · {alunos.dados.length} crianças</span></div>
+      <div><Link to="/turmas">Turmas</Link><h1>{c.turma}</h1><span>{c.periodo} · {criancas(alunos.dados.length)}</span></div>
       <div className="abas" role="tablist">
         {(Object.keys(ABAS) as Aba[]).map((a) => (
           <button key={a} role="tab" aria-selected={aba === a} onClick={() => setAba(a)}>{ABAS[a]}</button>
@@ -124,7 +124,7 @@ function Chamada({ id, alunos, encontros, mudou }: { id: string; alunos: Aluno[]
             await chamar("PUT", `/turmas/${id}/encontros/${escolhido}/chamada`, { presencas });
             setSalvo(true);
             mudou();
-          })}>{faltam ? `Faltam ${faltam} crianças` : "Salvar chamada"}</button>
+          })}>{faltam ? `Falta marcar ${criancas(faltam)}` : "Salvar chamada"}</button>
         </>
       )}
     </>
