@@ -35,9 +35,10 @@ O Portal Girassol junta isso em um só lugar. Ele serve a qualquer grupo que org
 
 ### Para as famílias
 
-Pensadas para o celular. Quem já participou encontra os filhos cadastrados e só confere.
+Pensadas para o celular. Quem já participou encontra os filhos cadastrados e só confere. No fim, o
+portal pode convidar para o grupo de WhatsApp das famílias.
 
-![Entrada, lista de filhos e renovação da inscrição no celular](docs/imagens/familias.png)
+![Entrada, lista de filhos, renovação da inscrição e convite no celular](docs/imagens/familias.png)
 
 ### Para a gestão
 
@@ -45,6 +46,10 @@ O encaixe automático propõe a turma pela idade. Depois, basta arrastar. Fora d
 vagas, o portal pede o motivo e guarda no histórico.
 
 ![Quadro de inscrições com uma coluna por turma](docs/imagens/encaixe.png)
+
+A agenda reúne as aulas de todas as turmas do período.
+
+![Agenda do período, com as aulas de cada turma por dia](docs/imagens/agenda.png)
 
 Cada turma tem o seu cronograma de aulas e oficinas, que pode ser copiado de outra turma ou de outro
 ano.
