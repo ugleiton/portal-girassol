@@ -1,0 +1,13 @@
+# Dados pessoais de crianças: nunca versionar
+dados/*
+!dados/.gitkeep
+*.xlsx
+*.xls
+*.csv
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/

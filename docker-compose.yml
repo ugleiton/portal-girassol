@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1:27018:27017"]
+    volumes: ["mongo_dados:/data/db"]
+    healthcheck:
+      # Inicia o replica set na primeira vez; transações dependem dele.
+      test: >-
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) {
+        rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}) }
+        if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+  api:
+    build: ./backend
+    environment:
+      MONGO_URL: mongodb://mongo:27017/?replicaSet=rs0
+      MONGO_BANCO: portal_girassol
+    ports: ["127.0.0.1:8010:8000"]
+    depends_on:
+      mongo: {condition: service_healthy}
+volumes:
+  mongo_dados:

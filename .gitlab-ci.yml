@@ -1,0 +1,13 @@
+testes:
+  image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+  services:
+    - name: mongo:8.0
+      alias: mongo
+  variables:
+    MONGO_TESTE_URL: mongodb://mongo:27017/
+  script:
+    - cd backend
+    - uv sync --locked
+    - uv run ruff check .
+    - uv run ruff format --check .
+    - uv run pytest
