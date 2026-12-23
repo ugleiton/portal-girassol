@@ -140,6 +140,15 @@ class Planejamento(CasosDeUso):
             ],
         )
 
+    async def cronogramas_do_periodo(self, quem: Usuario, periodo_id: str) -> list[CronogramaVista]:
+        """Um por turma que a pessoa alcança, mesmo as que ainda não têm encontros."""
+        self.exigir_equipe(quem)
+        achado(await self.dados.periodos.obter(periodo_id), "Período")
+        filtro = {} if quem.gestor else {"instrutores_ids": quem.id, "publicada": True}
+        turmas = await self.dados.turmas.listar(periodo_id=periodo_id, **filtro)
+        turmas.sort(key=lambda t: t.letra)
+        return [await self.ver_cronograma(quem, t.id) for t in turmas]
+
     async def salvar_cronograma(
         self, quem: Usuario, turma_id: str, encontros: list[DadosEncontro], publicado: bool
     ) -> None:

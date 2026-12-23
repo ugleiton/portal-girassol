@@ -136,7 +136,7 @@ function Chamada({ id, alunos, encontros, mudou }: { id: string; alunos: Aluno[]
   );
 }
 
-function VerCronograma({ c }: { c: Cronograma }) {
+export function VerCronograma({ c }: { c: Cronograma }) {
   const navegar = useNavigate();
   const { ocupado, erro, executar } = useAcao();
   if (!c.encontros.length) return <p>O cronograma ainda não foi publicado.</p>;

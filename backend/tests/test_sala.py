@@ -168,3 +168,18 @@ def test_gera_pdf_de_verdade():
         "completa": False, "economico": True,
     }  # fmt: skip
     assert GeradorPdfWeasy().gerar("lista", contexto).startswith(b"%PDF")
+
+
+def test_cronogramas_do_periodo_respeitam_o_perfil(gestor, cena, periodo):
+    url = f"/api/periodos/{periodo['id']}/cronogramas"
+    todos = ok(gestor.get(url))
+    assert [(c["turma"], len(c["encontros"])) for c in todos] == [
+        ("B - 3-4", 0),
+        ("C - 5-6", 0),
+        ("D - 7-8", 2),
+    ]
+    assert [c["turma"] for c in ok(cena["nina"].get(url))] == ["D - 7-8"]
+    assert ok(cena["otto"].get(url)) == []
+    corpo = {"encontros": cena["encontros"], "publicado": False}
+    ok(gestor.put(f"{cena['url']}/cronograma", json=corpo))
+    assert ok(cena["nina"].get(url))[0]["encontros"] == []

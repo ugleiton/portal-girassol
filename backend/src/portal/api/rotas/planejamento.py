@@ -87,6 +87,11 @@ async def alterar_tema(id: str, corpo: TemaEntrada, quem: Quem, s: S) -> Tema:
     return await s.planejamento.salvar_tema(quem, DadosTema(**corpo.model_dump()), id)
 
 
+@rota.get("/periodos/{id}/cronogramas")
+async def cronogramas_do_periodo(id: str, quem: Quem, s: S) -> list[CronogramaVista]:
+    return await s.planejamento.cronogramas_do_periodo(quem, id)
+
+
 @rota.get("/turmas/{id}/cronograma")
 async def ver_cronograma(id: str, quem: Quem, s: S) -> CronogramaVista:
     return await s.planejamento.ver_cronograma(quem, id)

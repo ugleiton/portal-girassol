@@ -82,6 +82,7 @@ flowchart LR
 - **Convite** por período, como o link do grupo de WhatsApp, com uma mensagem. Aparece ao concluir a
   inscrição e só para quem se inscreveu.
 - **Turmas** com faixa de idade, instrutores e vagas opcionais.
+- **Cronograma** em um só lugar: a agenda do período inteiro ou de uma turma.
 - **Temas** em uma lista única, usada em todos os cronogramas.
 - **Planos de aula** ligados a uma data do cronograma. Os prontos formam um acervo, que qualquer
   instrutor pode copiar.

@@ -73,3 +73,10 @@ dialog::backdrop { background: #43290f99 } dialog > form, dialog > div { display
 .rodape { display: grid; justify-items: center; gap: 8px; padding: 0 16px 24px }
 .termo { white-space: pre-line; max-height: 220px; overflow: auto; background: var(--sol-claro); border-radius: 14px; padding: 12px }
 .qr { width: min(100%, 300px); background: #fff; border-radius: 18px }
+.mes::first-letter { text-transform: uppercase }
+.agenda { grid-template-columns: 110px minmax(0, 1fr); padding: 12px 16px }
+.aula { width: 100%; display: grid; grid-template-columns: 110px 130px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-height: 44px; padding: 6px 10px;
+  border: 0; border-radius: 10px; background: none; color: inherit; font: 400 16px Nunito, sans-serif; text-align: left; cursor: pointer }
+.aula:hover { background: var(--sol-claro) } .aula .selo { justify-self: end }
+@media (max-width: 760px) { .agenda { grid-template-columns: minmax(0, 1fr) } .aula { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0 }
+  .aula span:nth-child(3) { grid-row: 2 } .aula .selo { grid-row: 2; grid-column: 2 } }

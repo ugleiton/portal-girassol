@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { chamar, ErroApi, type Usuario } from "./api";
 import { Aviso, LinkGitHub, MinhaSenha } from "./ui";
 import { Criancas } from "./paginas/Criancas";
+import { Cronogramas } from "./paginas/Cronogramas";
 import { Encaixe } from "./paginas/Encaixe";
 import { EntrarEquipe, EntrarFamilia, TrocarSenha } from "./paginas/Entrar";
 import { Equipe } from "./paginas/Equipe";
@@ -45,6 +46,7 @@ export function App() {
       ? []
       : [
           ["/turmas", "Turmas"],
+          ["/cronograma", "Cronograma"],
           ["/planos", "Planos de aula"],
           ...((gestor
             ? [
@@ -78,6 +80,7 @@ export function App() {
         <Routes>
           <Route path="/turmas" element={<MinhasTurmas />} />
           <Route path="/turmas/:id" element={<PaginaTurma gestor={gestor} />} />
+          <Route path="/cronograma" element={<Cronogramas gestor={gestor} />} />
           <Route path="/planos" element={<Planos />} />
           <Route path="/planos/:id" element={<Plano />} />
           {gestor && (

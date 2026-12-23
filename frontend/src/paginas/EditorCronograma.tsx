@@ -8,7 +8,9 @@ function maisUmaSemana(data: string) {
   return nova.toISOString().slice(0, 10);
 }
 
-export function EditorCronograma({ cronograma, recarregar }: { cronograma: Cronograma; recarregar: () => void }) {
+export function EditorCronograma({ cronograma, recarregar, aoMudar }: {
+  cronograma: Cronograma; recarregar: () => void; aoMudar?: (pendente: boolean) => void;
+}) {
   const temas = useDados<Tema[]>("/temas?arquivados=true");
   const turmas = useDados<TurmaVista[]>("/minhas-turmas");
   const [encontros, setEncontros] = useState<Encontro[]>([]);
@@ -22,6 +24,7 @@ export function EditorCronograma({ cronograma, recarregar }: { cronograma: Crono
     setPublicado(cronograma.publicado);
     setMudou(false);
   }, [cronograma]);
+  useEffect(() => aoMudar?.(mudou), [mudou, aoMudar]);
   if (!temas.dados || !turmas.dados) return <Carregando erro={temas.erro ?? turmas.erro} />;
 
   const alterar = (i: number, parte: Partial<Encontro>) => {
