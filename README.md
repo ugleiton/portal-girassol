@@ -19,11 +19,20 @@
 
 ## Para que serve
 
-Projetos com aulas para crianças costumam começar o ano com um formulário e uma planilha. Os pais
-digitam tudo de novo, alguém separa as turmas à mão, e a lista de presença, as alergias e o
-telefone dos responsáveis ficam espalhados.
+O Portal Girassol organiza aulas infantis do começo ao fim: a inscrição das crianças, a formação das
+turmas por idade, o cronograma, os planos de aula e a chamada. Serve a qualquer grupo que reúna
+crianças por idade, como escolinhas, oficinas e projetos sociais.
 
-O Portal Girassol junta isso em um só lugar. Ele serve a qualquer grupo que organize crianças por idade, como escolinhas, oficinas e projetos sociais.
+Com ele dá para:
+
+- **receber inscrições pelo celular**, por QR code, e renovar as de quem já participou;
+- **formar as turmas por idade**, com encaixe automático e ajuste manual;
+- **montar o cronograma** de aulas e oficinas de cada turma;
+- **preparar os planos de aula** e reaproveitar os de outros instrutores;
+- **fazer a chamada** com contatos, alergias e restrições de cada criança à mão;
+- **imprimir em PDF** o plano de aula, o cronograma e a lista da turma.
+
+Cada pessoa entra e vê só o que é seu:
 
 | Quem | O que faz |
 |---|---|
