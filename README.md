@@ -218,16 +218,26 @@ Faça cópia de segurança do banco com `mongodump`.
 
 ### Trazer cadastros de planilhas
 
-O importador lê as respostas do formulário de inscrição em Excel. Deixe os arquivos em `dados/`, que o
-Git ignora. Ele une a mesma criança de anos diferentes, corrige datas trocadas pelo Excel e marca o que
-alguém precisa conferir.
+Comece pelo **[arquivo de exemplo](docs/modelos/inscricoes-2026-exemplo.xlsx)**: ele tem as abas e as
+colunas que o importador aceita, algumas pessoas fictícias e uma aba *Leia-me* com as regras.
+
+| Aba | O que tem |
+|---|---|
+| `Respostas ao formulário 1` | Uma linha por inscrição: responsável, celular, filhos, restrições e aceite |
+| `Formatado` | As crianças que já têm turma. Pode ficar só com o cabeçalho |
+| `Config` | As turmas do ano: idade mínima e nome, como `B - 3-4` |
+
+1. Copie o exemplo para `dados/`, que o Git ignora, e troque as pessoas fictícias pelas suas.
+2. Use um arquivo por ano, com o ano no nome, como `inscricoes-2026.xlsx`.
+3. Simule, confira o relatório e só então grave.
 
 ```bash
 make simular PASTA=../dados                                  # só mostra o resultado
 cd backend && uv run portal-importar --pasta ../dados --gravar
 ```
 
-O relatório fica em `dados/relatorio-importacao.md`. Na tela **Crianças**, o filtro *Só o que falta
+O importador une a mesma criança de anos diferentes, corrige datas trocadas pelo Excel e marca o que
+alguém precisa conferir. O relatório fica em `dados/relatorio-importacao.md`. Na tela **Crianças**, o filtro *Só o que falta
 conferir* mostra as pendências. Importar de novo inclui só o que falta.
 
 ## Desenvolvimento

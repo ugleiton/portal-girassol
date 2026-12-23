@@ -4,6 +4,8 @@ dados/*
 *.xlsx
 *.xls
 *.csv
+# Só este modelo, com pessoas fictícias
+!docs/modelos/inscricoes-2026-exemplo.xlsx
 .env
 __pycache__/
 *.pyc

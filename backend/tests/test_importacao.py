@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 from openpyxl import Workbook
 
@@ -7,6 +8,8 @@ from portal.aplicacao.importar_planilhas import ImportarPlanilhas
 from portal.aplicacao.portas import GrupoPlanilha, PlanilhaAno, RegistroPlanilha
 from portal.dominio.entidades import StatusInscricao
 from portal.infra.planilha.leitor_excel import ler_data, ler_planilha, texto_grupo
+
+EXEMPLO = Path(__file__).parents[2] / "docs/modelos/inscricoes-2026-exemplo.xlsx"
 
 GRUPOS = [
     GrupoPlanilha(0, "A - Bebes"),
@@ -165,3 +168,21 @@ def test_ler_planilha_completa(tmp_path):
     assert planilha.registros[0].camiseta == "8"
     assert planilha.registros[0].celular == "64900000001"
     assert "falta de data de nascimento" in planilha.avisos[0]
+
+
+def test_arquivo_de_exemplo_e_aceito_sem_nada_a_conferir():
+    resultado = ImportarPlanilhas().simular([ler_planilha(EXEMPLO)])
+    c = resultado.cadastros
+    turmas = {t.id: t.nome for t in c.turmas}
+    nomes = {x.id: x.nome for x in c.criancas}
+
+    assert resultado.avisos == []
+    assert list(turmas.values()) == ["A - Bebês", "B - 3-4", "C - 5-7", "D - 8-10", "E - 11-13"]
+    assert {nomes[i.crianca_id]: turmas.get(i.turma_id) for i in c.inscricoes} == {
+        "Bia Moreira": "C - 5-7",
+        "Theo Moreira": "B - 3-4",
+        "Caetano Lins": "D - 8-10",
+        "Aurora Paz": None,
+    }
+    assert len(c.responsaveis) == 3
+    assert all(i.termo_aceito and i.camiseta for i in c.inscricoes)
