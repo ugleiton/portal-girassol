@@ -1,0 +1,45 @@
+# Sobe o portal com as imagens prontas, sem baixar o código.
+# Instruções: https://github.com/ugleiton/portal-girassol#imagens-prontas
+name: girassol
+
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes: ["mongo_dados:/data/db"]
+    healthcheck:
+      # Inicia o replica set na primeira vez; transações dependem dele.
+      test: >-
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) {
+        rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}) }
+        if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # O nginx da imagem web procura a API pelo nome "api".
+  api:
+    image: ghcr.io/ugleiton/portal-girassol-api:${VERSAO:-latest}
+    restart: unless-stopped
+    environment:
+      MONGO_URL: mongodb://mongo:27017/?replicaSet=rs0
+      MONGO_BANCO: ${MONGO_BANCO:-portal_girassol}
+      CHAVE_SECRETA: ${CHAVE_SECRETA:?Preencha a CHAVE_SECRETA no .env}
+      URL_PUBLICA: ${URL_PUBLICA:-http://localhost:8080}
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-true}
+      # A API não é exposta: só o nginx chega até ela e informa o endereço real.
+      FORWARDED_ALLOW_IPS: "*"
+    depends_on:
+      mongo: {condition: service_healthy}
+
+  web:
+    image: ghcr.io/ugleiton/portal-girassol-web:${VERSAO:-latest}
+    restart: unless-stopped
+    ports: ["${PORTA_WEB:-127.0.0.1:8080}:80"]
+    environment:
+      PROXY_CONFIAVEL: ${PROXY_CONFIAVEL:-127.0.0.1}
+    depends_on: [api]
+
+volumes:
+  mongo_dados:

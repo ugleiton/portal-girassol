@@ -6,12 +6,13 @@
 
 **Inscrição, turmas, presença e planos de aula para aulas infantis,<br>do celular dos pais à mesa de quem ensina.**
 
+[![Testes e imagens](https://github.com/ugleiton/portal-girassol/actions/workflows/imagens.yml/badge.svg)](https://github.com/ugleiton/portal-girassol/actions/workflows/imagens.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-5a3414)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-e08a00)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8.0-4b7a26)
 ![React](https://img.shields.io/badge/React-19-c98a2b)
 
-[Para que serve](#para-que-serve) · [Telas](#telas) · [Como funciona](#como-funciona) · [Experimente](#experimente) · [Produção](#produção) · [Desenvolvimento](#desenvolvimento)
+[Para que serve](#para-que-serve) · [Telas](#telas) · [Como funciona](#como-funciona) · [Experimente](#experimente) · [Imagens prontas](#imagens-prontas) · [Produção](#produção) · [Desenvolvimento](#desenvolvimento)
 
 </div>
 
@@ -120,13 +121,75 @@ Abra <http://localhost:8080> e entre com um destes acessos:
 | Gestão | *Sou da equipe* | `64900000100` | `girassol123` |
 | Instrutora | *Sou da equipe* | `64900000200` | `girassol123` |
 
+## Imagens prontas
+
+A cada mudança na `main`, o GitHub testa o projeto e publica duas imagens para `linux/amd64`:
+
+| Imagem | Conteúdo |
+|---|---|
+| `ghcr.io/ugleiton/portal-girassol-api` | API, gerador de PDF e comandos |
+| `ghcr.io/ugleiton/portal-girassol-web` | Telas e nginx, que encaminha `/api` para a API |
+
+Para subir o portal sem baixar o código, só com o Docker:
+
+```bash
+mkdir portal-girassol && cd portal-girassol
+base=https://raw.githubusercontent.com/ugleiton/portal-girassol/main/deploy
+curl -fsSLO $base/docker-compose.yml
+curl -fsSL $base/.env.example -o .env
+sed -i "s/^CHAVE_SECRETA=.*/CHAVE_SECRETA=$(openssl rand -hex 32)/" .env
+docker compose up -d --wait
+docker compose exec api portal-criar-gestor "Nome da pessoa" 64900000000
+```
+
+O comando final pede uma senha inicial. Depois, abra <http://localhost:8080> e entre em *Sou da equipe*.
+
+O [docker-compose.yml](deploy/docker-compose.yml) de exemplo sobe o MongoDB e as duas imagens. O
+resumo dele é este:
+
+```yaml
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes: ["mongo_dados:/data/db"]
+    # O arquivo completo tem o healthcheck que inicia o replica set.
+  api: # o nome precisa ser "api": é onde o nginx procura
+    image: ghcr.io/ugleiton/portal-girassol-api:latest
+    environment:
+      MONGO_URL: mongodb://mongo:27017/?replicaSet=rs0
+      CHAVE_SECRETA: ${CHAVE_SECRETA}
+      URL_PUBLICA: https://seu-endereco
+  web:
+    image: ghcr.io/ugleiton/portal-girassol-web:latest
+    ports: ["127.0.0.1:8080:80"]
+```
+
+Para conhecer com dados fictícios, use `MONGO_BANCO=portal_demonstracao` no `.env` e, no lugar de criar
+o gestor, rode `docker compose exec api portal-demonstracao`. Os acessos são os de
+[Experimente](#experimente).
+
+| Variável | Para que serve | Padrão |
+|---|---|---|
+| `CHAVE_SECRETA` | Cifra CPFs e senhas. Obrigatória, com 32 caracteres ou mais | |
+| `URL_PUBLICA` | Endereço do site, que vai no QR code | `http://localhost:8080` |
+| `COOKIE_SEGURO` | `true` com HTTPS, `false` sem | `true` |
+| `PORTA_WEB` | Onde o site atende | `127.0.0.1:8080` |
+| `PROXY_CONFIAVEL` | Endereço ou rede do proxy com HTTPS | `127.0.0.1` |
+| `MONGO_BANCO` | Nome do banco | `portal_girassol` |
+| `VERSAO` | Versão das imagens | `latest` |
+
+Para atualizar, rode `docker compose pull && docker compose up -d --wait`. Em produção, prefira fixar a
+`VERSAO`. Para publicar uma versão, crie uma tag: `git tag v1.0.0 && git push github v1.0.0`.
+
 ## Produção
 
 1. No `.env`, use `MONGO_BANCO=portal_girassol`, uma `CHAVE_SECRETA` própria, `COOKIE_SEGURO=true` e o
    endereço do site em `URL_PUBLICA`, que vai no QR code.
 2. Guarde uma cópia da `CHAVE_SECRETA`. Sem ela, os CPFs e as senhas gravados deixam de valer.
-3. Suba com `make subir` e coloque um proxy com HTTPS na frente da porta 8080. Informe o endereço dele
-   em `set_real_ip_from`, no `frontend/nginx.conf`, para o limite de tentativas contar por pessoa.
+3. Suba com as [imagens prontas](#imagens-prontas) ou com `make subir`, e coloque um proxy com HTTPS na
+   frente da porta 8080. Informe o endereço dele em `PROXY_CONFIAVEL`, para o limite de tentativas
+   contar por pessoa.
 4. Crie o primeiro acesso da gestão:
 
 ```bash

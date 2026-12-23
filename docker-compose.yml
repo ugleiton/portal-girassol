@@ -27,6 +27,8 @@ services:
       mongo: {condition: service_healthy}
   web:
     build: ./frontend
+    environment:
+      PROXY_CONFIAVEL: ${PROXY_CONFIAVEL:-127.0.0.1}
     ports: ["${PORTA_WEB:-127.0.0.1:8080}:80"]
     depends_on: [api]
 volumes:
