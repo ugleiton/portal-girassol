@@ -79,6 +79,8 @@ flowchart LR
 
 - **Períodos** de um ano ou um semestre, com prazo de inscrição, data de corte da idade e comunicado
   com aceite.
+- **Convite** por período, como o link do grupo de WhatsApp, com uma mensagem. Aparece ao concluir a
+  inscrição e só para quem se inscreveu.
 - **Turmas** com faixa de idade, instrutores e vagas opcionais.
 - **Temas** em uma lista única, usada em todos os cronogramas.
 - **Planos de aula** ligados a uma data do cronograma. Os prontos formam um acervo, que qualquer

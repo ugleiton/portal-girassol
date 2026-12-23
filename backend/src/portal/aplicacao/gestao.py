@@ -33,6 +33,8 @@ class DadosPeriodo:
     inscricoes_ate: date | None = None
     data_corte_idade: date | None = None
     termo_texto: str = ""
+    convite_link: str = ""
+    convite_mensagem: str = ""
 
 
 @dataclass
@@ -144,6 +146,8 @@ class Gestao(CasosDeUso):
             dados.inscricoes_ate,
             dados.termo_texto,
             versao,
+            dados.convite_link.strip(),
+            dados.convite_mensagem.strip(),
         )
 
     async def listar_turmas(self, quem: Usuario, periodo_id: str) -> list[Turma]:

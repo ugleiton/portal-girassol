@@ -1,6 +1,6 @@
 """O que o responsável faz: conferir os filhos e renovar a inscrição."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from portal.aplicacao.acesso import ler_celular
@@ -40,12 +40,21 @@ class FilhoVista:
 
 
 @dataclass
+class ConviteVista:
+    periodo_id: str
+    periodo: str
+    link: str
+    mensagem: str
+
+
+@dataclass
 class FamiliaVista:
     nome: str
     celular: str | None
     periodo: Periodo | None
     filhos: list[FilhoVista]
     aguardando_vinculo: list[str]
+    convites: list[ConviteVista]
 
 
 def validar_crianca(dados: DadosCrianca, hoje: date) -> DadosCrianca:
@@ -99,8 +108,23 @@ class Familia(CasosDeUso):
             )
         pedidos = await self.dados.vinculos.listar(responsavel_id=quem.id)
         return FamiliaVista(
-            eu.nome, eu.celular, periodo, vistas, [p.nome_informado for p in pedidos]
+            eu.nome,
+            eu.celular,
+            # O convite costuma ser de um grupo privado: só vai em `convites`.
+            replace(periodo, convite_link="", convite_mensagem="") if periodo else None,
+            vistas,
+            [p.nome_informado for p in pedidos],
+            await self._convites(inscricoes),
         )
+
+    async def _convites(self, inscricoes: list[Inscricao]) -> list[ConviteVista]:
+        inscritos = {i.periodo_id for i in inscricoes if i.status != StatusInscricao.CANCELADA}
+        periodos = await self.dados.periodos.listar(id=inscritos)
+        return [
+            ConviteVista(p.id, p.nome, p.convite_link, p.convite_mensagem)
+            for p in sorted(periodos, key=lambda p: p.inicio)
+            if p.convite_link and p.fim >= self.hoje
+        ]
 
     async def alterar_dados(self, quem: Usuario, nome: str, celular: str) -> None:
         self.exigir_responsavel(quem)

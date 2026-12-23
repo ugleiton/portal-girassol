@@ -21,7 +21,8 @@ export function Periodos() {
         <section className="cartao" key={p.id}>
           <div className="linha entre"><h2>{p.nome}</h2><button className="botao claro" onClick={() => setEditar(p)}>Editar</button></div>
           <div>De {dia(p.inicio)} a {dia(p.fim)} · idade em {dia(p.data_corte_idade)}<br />
-            {p.inscricoes_de ? `Inscrições de ${dia(p.inscricoes_de)} a ${dia(p.inscricoes_ate)}` : "Inscrições fechadas"}</div>
+            {p.inscricoes_de ? `Inscrições de ${dia(p.inscricoes_de)} a ${dia(p.inscricoes_ate)}` : "Inscrições fechadas"}
+            {p.convite_link && <><br />Convite: <a href={p.convite_link} target="_blank" rel="noreferrer" style={{ overflowWrap: "anywhere" }}>{p.convite_link}</a></>}</div>
           <button className="botao claro" aria-expanded={aberto === p.id} onClick={() => setAberto(aberto === p.id ? null : p.id)}>
             {aberto === p.id ? "Esconder turmas" : "Ver turmas"}
           </button>
@@ -41,6 +42,7 @@ function FormPeriodo({ inicial, periodos, fechar, pronto }: { inicial: Periodo |
     nome: inicial?.nome ?? "", inicio: inicial?.inicio ?? "", fim: inicial?.fim ?? "",
     inscricoes_de: inicial?.inscricoes_de ?? "", inscricoes_ate: inicial?.inscricoes_ate ?? "",
     data_corte_idade: inicial?.data_corte_idade ?? "", termo_texto: inicial?.termo_texto ?? periodos[0]?.termo_texto ?? "",
+    convite_link: inicial?.convite_link ?? "", convite_mensagem: inicial?.convite_mensagem ?? "",
   });
   const [copiar, setCopiar] = useState(periodos[0]?.id ?? "");
   const { ocupado, erro, executar } = useAcao();
@@ -71,6 +73,14 @@ function FormPeriodo({ inicial, periodos, fechar, pronto }: { inicial: Periodo |
         )}
         <Campo rotulo="Comunicado para os pais" dica="Aparece na inscrição, e o aceite fica registrado.">
           <textarea value={d.termo_texto} onChange={(e) => setD({ ...d, termo_texto: e.target.value })} />
+        </Campo>
+        <Campo rotulo="Link de convite" dica="Por exemplo, o grupo do WhatsApp. Só aparece para quem concluir a inscrição.">
+          <input type="url" pattern="https://.*" title="O link precisa começar com https://" maxLength={500} placeholder="https://chat.whatsapp.com/…"
+            value={d.convite_link} onChange={(e) => setD({ ...d, convite_link: e.target.value })} />
+        </Campo>
+        <Campo rotulo="Mensagem do convite">
+          <textarea maxLength={1000} placeholder="Entre no grupo das famílias para receber os avisos."
+            value={d.convite_mensagem} onChange={(e) => setD({ ...d, convite_mensagem: e.target.value })} />
         </Campo>
         <Aviso erro>{erro}</Aviso>
         <div className="linha"><button className="botao" disabled={ocupado}>Salvar</button>

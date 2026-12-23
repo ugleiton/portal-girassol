@@ -26,6 +26,8 @@ class PeriodoEntrada(BaseModel):
     inscricoes_ate: date | None = None
     data_corte_idade: date | None = None
     termo_texto: str = Field("", max_length=20000)
+    convite_link: str = Field("", max_length=500)
+    convite_mensagem: str = Field("", max_length=1000)
 
     def dados(self) -> DadosPeriodo:
         return DadosPeriodo(**self.model_dump(include=set(PeriodoEntrada.model_fields)))

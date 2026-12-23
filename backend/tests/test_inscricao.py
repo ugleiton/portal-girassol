@@ -140,3 +140,28 @@ def test_gestor_confere_ficha(portal, clara, gestor):
     achadas = ok(gestor.get("/api/criancas", params={"busca": "clara"}))
     assert achadas[0]["crianca"]["nascimento"] == "2019-05-15"
     assert ok(gestor.get("/api/historico", params={"alvo_id": bia}))[0]["acao"] == "ficha alterada"
+
+
+def test_convite_so_aparece_para_quem_se_inscreveu(portal, gestor, clara, periodo):
+    dados = {
+        k: periodo[k] for k in ("nome", "inicio", "fim", "inscricoes_de", "inscricoes_ate")
+    } | {"convite_mensagem": "Entre no grupo"}
+    url = f"/api/periodos/{periodo['id']}"
+    assert gestor.put(url, json=dados).status_code == 422  # mensagem sem link
+    assert gestor.put(url, json=dados | {"convite_link": "javascript:x"}).status_code == 422
+    ok(gestor.put(url, json=dados | {"convite_link": " https://chat.exemplo/abc "}))
+
+    bia = incluir_filho(clara)
+    antes = clara.get("/api/meus")
+    assert ok(antes)["convites"] == [] and "chat.exemplo" not in antes.text
+    ok(inscrever(clara, periodo, bia))
+    [convite] = ok(clara.get("/api/meus"))["convites"]
+    assert (convite["link"], convite["mensagem"]) == ("https://chat.exemplo/abc", "Entre no grupo")
+
+    portal.relogio.ir_para(2027, 3, 1)  # inscrições encerradas
+    clara = portal.pai("64900000001", "52998224725")
+    assert len(ok(clara.get("/api/meus"))["convites"]) == 1
+
+    [inscricao] = inscricoes(portal.equipe_novamente(), periodo).values()
+    ok(portal.equipe_novamente().patch(f"/api/inscricoes/{inscricao['id']}/status/cancelada"))
+    assert ok(clara.get("/api/meus"))["convites"] == []

@@ -56,8 +56,14 @@ class Periodo:
     inscricoes_ate: date | None = None
     termo_texto: str = ""
     termo_versao: int = 1
+    convite_link: str = ""  # por exemplo, o grupo do WhatsApp; só aparece a quem se inscreveu
+    convite_mensagem: str = ""
 
     def __post_init__(self) -> None:
+        if self.convite_link and not self.convite_link.startswith("https://"):
+            raise RegraViolada("O link do convite precisa começar com https://")
+        if self.convite_mensagem and not self.convite_link:
+            raise RegraViolada("Informe o link do convite.")
         if self.fim < self.inicio:
             raise RegraViolada("O período termina antes de começar.")
         if self.inscricoes_de and self.inscricoes_ate and self.inscricoes_ate < self.inscricoes_de:

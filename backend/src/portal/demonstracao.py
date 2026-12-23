@@ -94,6 +94,8 @@ async def preencher(s: Servicos, hoje: date) -> None:
             inscricoes_ate=dias(30),
             termo_texto="As aulas são às sextas, das 19h às 20h.\n"
             "Chegue dez minutos antes e avise a equipe sobre qualquer restrição alimentar.",
+            convite_link="https://chat.whatsapp.com/convite-de-exemplo",
+            convite_mensagem="Entre no grupo das famílias para receber os avisos das aulas.",
         ),
         atual.id,
     )

@@ -22,6 +22,7 @@ As telas prontas estão no [README](../README.md).
 - Uma criança tem no máximo uma inscrição por período.
 - O encaixe automático só mexe em quem está sem turma. Fora da faixa ou acima das vagas, o gestor
   informa o motivo.
+- O convite do período (link e mensagem) só vai para a família que tem inscrição nele.
 - Há uma chamada por encontro, e encontro com chamada não pode ser apagado.
 - O responsável só alcança os próprios filhos; o instrutor, as próprias turmas.
 - Alterações de ficha, turma e presença ficam no histórico.

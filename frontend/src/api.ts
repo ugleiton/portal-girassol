@@ -58,6 +58,7 @@ export interface Usuario { id: string; nome: string; tipo: "responsavel" | "equi
 export interface Periodo {
   id: string; nome: string; inicio: string; fim: string; data_corte_idade: string;
   inscricoes_de: string | null; inscricoes_ate: string | null; termo_texto: string;
+  convite_link: string; convite_mensagem: string;
 }
 export interface Turma {
   id: string; periodo_id: string; letra: string; faixa: string; idade_minima: number; idade_maxima: number;
@@ -74,7 +75,10 @@ export interface Filho {
   id: string; nome: string; nascimento: string | null; idade: number | null; restricoes: string; observacoes: string;
   situacao: Status | null; turma: string | null; camiseta: string | null;
 }
-export interface Familia { nome: string; celular: string | null; periodo: Periodo | null; filhos: Filho[]; aguardando_vinculo: string[] }
+export interface Convite { periodo_id: string; periodo: string; link: string; mensagem: string }
+export interface Familia {
+  nome: string; celular: string | null; periodo: Periodo | null; filhos: Filho[]; aguardando_vinculo: string[]; convites: Convite[];
+}
 export interface Responsavel {
   id: string; nome: string; celular: string | null; outros_celulares: string[]; acesso: string; cpf_final: string | null; conferir: string[];
 }

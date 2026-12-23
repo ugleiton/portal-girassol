@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { anos, CAMISETAS, celular, chamar, dia, useDados, type Familia, type Filho, type Periodo } from "../api";
+import { anos, CAMISETAS, celular, chamar, dia, useDados, type Convite, type Familia, type Filho, type Periodo } from "../api";
 import { Aviso, Campo, Carregando, Dialogo, FichaCrianca, useAcao } from "../ui";
 
 export function MinhaFamilia() {
@@ -7,9 +7,11 @@ export function MinhaFamilia() {
   const [editar, setEditar] = useState<Filho | "novo" | null>(null);
   const [renovar, setRenovar] = useState(false);
   const [meusDados, setMeusDados] = useState(false);
-  const [aviso, setAviso] = useState("");
+  const [conviteVisto, setConviteVisto] = useState(false);
+  const [enviada, setEnviada] = useState("");
   if (!dados) return <main className="estreita"><Carregando erro={erro} /></main>;
   const { periodo, filhos } = dados;
+  const conviteDaInscricao = dados.convites.find((c) => c.periodo_id === enviada);
   const pendentes = filhos.filter((f) => !f.situacao);
 
   return (
@@ -20,7 +22,13 @@ export function MinhaFamilia() {
           ? `As inscrições de ${periodo.nome} vão até ${dia(periodo.inscricoes_ate)}.`
           : "As inscrições não estão abertas agora."}</p>
       </div>
-      <Aviso>{aviso}</Aviso>
+      {enviada && <Aviso>Inscrição enviada! Quando as turmas forem definidas, a turma aparece aqui.</Aviso>}
+      {dados.convites.map((c) => (
+        <section className="cartao" key={c.periodo_id}>
+          <h2>Convite de {c.periodo}</h2>
+          <TextoConvite c={c} />
+        </section>
+      ))}
       {filhos.map((f) => (
         <section className="cartao" key={f.id}>
           <div className="linha entre">
@@ -56,7 +64,6 @@ export function MinhaFamilia() {
               if (editar === "novo") await chamar("POST", "/meus/filhos", d);
               else await chamar("PUT", `/meus/filhos/${editar.id}`, d);
               setEditar(null);
-              setAviso("");
               recarregar();
             }}
           />
@@ -65,14 +72,32 @@ export function MinhaFamilia() {
       {renovar && periodo && (
         <Renovar periodo={periodo} filhos={pendentes} fechar={() => setRenovar(false)} pronto={() => {
           setRenovar(false);
-          setAviso("Inscrição enviada! Quando as turmas forem definidas, a turma aparece aqui.");
+          setEnviada(periodo.id);
           recarregar();
         }} />
+      )}
+      {conviteDaInscricao && !conviteVisto && (
+        <Dialogo titulo="Inscrição enviada!" fechar={() => setConviteVisto(true)}>
+          <TextoConvite c={conviteDaInscricao} abrir={() => setConviteVisto(true)} />
+          <button className="botao claro" onClick={() => setConviteVisto(true)}>Agora não</button>
+        </Dialogo>
       )}
       {meusDados && (
         <MeusDados familia={dados} fechar={() => setMeusDados(false)} pronto={() => { setMeusDados(false); recarregar(); }} />
       )}
     </main>
+  );
+}
+
+function TextoConvite({ c, abrir }: { c: Convite; abrir?: () => void }) {
+  const whatsapp = /^https:\/\/(chat\.whatsapp\.com|wa\.me)\//.test(c.link);
+  return (
+    <>
+      <p style={{ whiteSpace: "pre-line", margin: 0 }}>{c.mensagem || "Temos um convite para a sua família."}</p>
+      <a className="botao" href={c.link} target="_blank" rel="noreferrer" onClick={abrir}>
+        {whatsapp ? "Entrar no grupo do WhatsApp" : "Abrir o convite"}
+      </a>
+    </>
   );
 }
 
