@@ -11,6 +11,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-e08a00)
 ![MongoDB](https://img.shields.io/badge/MongoDB-8.0-4b7a26)
 ![React](https://img.shields.io/badge/React-19-c98a2b)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-ffc928)](LICENSE)
 
 [Para que serve](#para-que-serve) · [Telas](#telas) · [Como funciona](#como-funciona) · [Experimente](#experimente) · [Imagens prontas](#imagens-prontas) · [Produção](#produção) · [Desenvolvimento](#desenvolvimento)
 
@@ -236,4 +237,6 @@ cd frontend && npm install && npm run dev                          # telas
 
 A documentação da API fica em <http://localhost:8010/api/docs>.
 
-As fontes Baloo 2 e Nunito são distribuídas sob a SIL Open Font License.
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE). As fontes Baloo 2 e Nunito seguem a SIL Open Font License.

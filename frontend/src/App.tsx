@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { chamar, ErroApi, type Usuario } from "./api";
-import { Aviso } from "./ui";
+import { Aviso, LinkGitHub } from "./ui";
 import { Criancas } from "./paginas/Criancas";
 import { Encaixe } from "./paginas/Encaixe";
 import { EntrarEquipe, EntrarFamilia, TrocarSenha } from "./paginas/Entrar";
@@ -87,6 +87,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/turmas" replace />} />
         </Routes>
       )}
+      <footer className="rodape"><LinkGitHub /></footer>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { chamar } from "../api";
-import { Aviso, Campo, useAcao } from "../ui";
+import { Aviso, Campo, LinkGitHub, useAcao } from "../ui";
 
 type Props = { entrou: () => Promise<void> };
 
@@ -27,6 +27,7 @@ function Capa({ titulo, enviar, children }: { titulo: string; enviar: (e: FormEv
         <h1>{titulo}</h1>
         {children}
       </form>
+      <LinkGitHub />
     </div>
   );
 }
