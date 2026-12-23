@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Plano de aula: {{ v.tema }}{% endblock %}
+{% block rodape %}Plano de aula{% endblock %}
+{% block estilo %}
+.momento { display: flex; margin-bottom: 3mm; break-inside: avoid }
+.momento .min { flex: 0 0 17mm; height: 9mm; line-height: 9mm; background: #ffc928; border-radius: 3mm;
+  text-align: center; font-weight: 800; margin-right: 4mm }
+.eco .momento .min { background: none; border: .3mm solid #43290f }
+.momento b { display: block }
+.texto { white-space: pre-line }
+ul { margin: 0; padding-left: 5mm }
+.linha { border-bottom: .3mm dashed #b98a2a; height: 9mm }
+.fim { break-inside: avoid }
+{% endblock %}
+{% block corpo %}
+<h1>{{ v.tema }}</h1>
+<p class="sub">Turma {{ v.turma }}{% if v.data %} · {{ dia }}, {{ v.data.strftime("%d/%m/%Y") }} · {{ v.inicio|hora }} às {{ v.fim|hora }}{% endif %}<br>
+Por {{ v.autor }}</p>
+{% if v.plano.objetivo %}
+<h2>O que queremos aprender</h2>
+<p class="texto">{{ v.plano.objetivo }}</p>
+{% endif %}
+{% if v.plano.momentos %}
+<h2>Nossa aula</h2>
+{% for m in v.plano.momentos %}
+<div class="momento"><div class="min">{{ m.minutos }} min</div><div><b>{{ m.titulo }}</b><span class="texto">{{ m.descricao }}</span></div></div>
+{% endfor %}
+{% endif %}
+{% if v.plano.materiais %}
+<h2>Materiais</h2>
+<ul>{% for m in v.plano.materiais %}<li>{{ m }}</li>{% endfor %}</ul>
+{% endif %}
+{% if v.plano.observacoes %}
+<h2>Para lembrar</h2>
+<p class="texto">{{ v.plano.observacoes }}</p>
+{% endif %}
+{% if restricoes %}
+<h2>Atenção</h2>
+<p>Há crianças com restrição alimentar ou alergia. Confira a lista da turma antes do lanche.</p>
+{% endif %}
+<div class="fim"><h2>Como foi a aula?</h2><div class="linha"></div><div class="linha"></div><div class="linha"></div></div>
+{% endblock %}

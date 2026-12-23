@@ -15,7 +15,9 @@ from portal.aplicacao.portas import (
 from portal.dominio.encaixe import idade_em, turmas_para
 from portal.dominio.entidades import (
     Crianca,
+    Encaixe,
     Inscricao,
+    ModoEncaixe,
     Periodo,
     Responsavel,
     StatusInscricao,
@@ -137,6 +139,7 @@ def _montar_periodo(planilha: PlanilhaAno) -> tuple[Periodo, list[Turma]]:
                 faixa="Bebês" if chave_texto(faixa) == "bebes" else faixa,
                 idade_minima=grupo.idade_minima,
                 idade_maxima=maxima,
+                publicada=True,
             )
         )
     return periodo, turmas
@@ -337,6 +340,7 @@ def _montar_inscricao(
         responsavel_id=responsaveis[0].id if responsaveis else None,
         status=StatusInscricao.ENCAIXADA if turma else StatusInscricao.ENVIADA,
         turma_id=turma.id if turma else None,
+        encaixe=Encaixe(ModoEncaixe.PLANILHA) if turma else None,
         turma_sugerida_id=possiveis[0].id if possiveis and not turma else None,
         camiseta=tamanho,
         enviada_em=max(envios) if envios else None,

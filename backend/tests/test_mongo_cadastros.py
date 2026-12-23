@@ -1,29 +1,18 @@
 import asyncio
-import os
-from uuid import uuid4
 
 import pytest
-from pymongo import AsyncMongoClient, MongoClient
+from pymongo import AsyncMongoClient
 from pymongo.errors import PyMongoError
 
 from portal.infra.mongo.cadastros import RepositorioCadastrosMongo
+from tests.conftest import URL
 from tests.test_importacao import registro, simular
 
-URL = os.getenv("MONGO_TESTE_URL", "mongodb://localhost:27018/?directConnection=true")
 
-
-@pytest.fixture
-def banco():
-    cliente = MongoClient(URL, serverSelectionTimeoutMS=1500)
-    try:
-        if not cliente.admin.command("hello").get("setName"):
-            pytest.skip("O MongoDB de teste não é um replica set.")
-    except PyMongoError:
-        pytest.skip("MongoDB de teste fora do ar. Rode: docker compose up -d --wait mongo")
-    nome = f"teste_{uuid4().hex[:8]}"
-    yield cliente[nome]
-    cliente.drop_database(nome)
-    cliente.close()
+@pytest.fixture(autouse=True)
+def replica_set(banco):
+    if not banco.client.admin.command("hello").get("setName"):
+        pytest.skip("Transações precisam de um replica set.")
 
 
 def gravar(nome, cadastros):

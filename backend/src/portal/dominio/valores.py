@@ -62,3 +62,18 @@ def ler_camiseta(texto: str | None) -> str | None:
     if m := re.fullmatch(r"(?:tamanho |tam )?(pp|p|m|g|gg)(?: adulto)?", chave):
         return m[1].upper()
     return None
+
+
+def ler_cpf(texto: str) -> str | None:
+    """Devolve só os dígitos, ou None se o CPF não for válido."""
+    cpf = re.sub(r"\D", "", texto or "")
+    if len(cpf) != 11 or cpf == cpf[0] * 11:
+        return None
+    for tamanho in (9, 10):
+        soma = sum(int(cpf[i]) * (tamanho + 1 - i) for i in range(tamanho))
+        if soma * 10 % 11 % 10 != int(cpf[tamanho]):
+            return None
+    return cpf
+
+
+CAMISETAS = ("1 ano", *(f"{n} anos" for n in range(2, 19)), "PP", "P", "M", "G", "GG")

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Cronograma da turma {{ v.turma }}{% endblock %}
+{% block rodape %}Turma {{ v.turma }}{% endblock %}
+{% block corpo %}
+<h1>Nosso cronograma</h1>
+<p class="sub">Turma {{ v.turma }} · {{ v.periodo }}{% if instrutores %}<br>Com {{ instrutores }}{% endif %}</p>
+{% for mes, encontros in meses %}
+<h2>{{ mes }}</h2>
+<table>
+<thead><tr><th style="width:18mm">Data</th><th style="width:36mm">Horário</th><th>Tema</th><th style="width:24mm"></th></tr></thead>
+{% for e in encontros %}
+<tr><td><b>{{ e.data.strftime("%d/%m") }}</b></td><td>{{ e.inicio|hora }} às {{ e.fim|hora }}</td><td>{{ e.tema }}</td>
+<td><span class="marca{% if e.tipo == 'oficina' %} folha{% endif %}">{{ "Oficina" if e.tipo == "oficina" else "Aula" }}</span></td></tr>
+{% endfor %}
+</table>
+{% endfor %}
+{% endblock %}

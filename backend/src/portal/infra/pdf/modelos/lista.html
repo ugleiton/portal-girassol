@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Lista da turma {{ turma }}{% endblock %}
+{% block rodape %}Turma {{ turma }}{% if completa %} · Uso interno: contém dados das crianças{% endif %}{% endblock %}
+{% block corpo %}
+<h1>Nossa turma</h1>
+<p class="sub">Turma {{ turma }} · {{ periodo }} · {{ alunos|length }} crianças<br>
+Aula de {{ data.strftime("%d/%m/%Y") if data else "____/____/______" }}</p>
+<table style="margin-top:6mm">
+<thead><tr><th style="width:14mm"></th><th>Nome</th><th style="width:14mm">Idade</th>{% if completa %}<th style="width:58mm">Responsáveis</th>{% endif %}</tr></thead>
+{% for a in alunos %}
+<tr><td style="white-space:nowrap">(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</td>
+<td><b>{{ a.nome }}</b>{% if completa and a.restricoes %}<br><span class="marca alerta">{{ a.restricoes }}</span>{% endif %}</td>
+<td>{{ a.idade if a.idade is not none else "" }}</td>
+{% if completa %}<td>{% for r in a.responsaveis %}{{ r.nome }}<br><b>{{ r.celular|celular }}</b>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>{% endif %}</tr>
+{% endfor %}
+</table>
+{% endblock %}

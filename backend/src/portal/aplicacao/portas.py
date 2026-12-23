@@ -4,7 +4,21 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Protocol
 
-from portal.dominio.entidades import Crianca, Inscricao, Periodo, Responsavel, Turma
+from portal.dominio.entidades import (
+    Chamada,
+    Crianca,
+    Cronograma,
+    Historico,
+    Inscricao,
+    Membro,
+    PedidoVinculo,
+    Periodo,
+    PlanoAula,
+    Responsavel,
+    Sessao,
+    Tema,
+    Turma,
+)
 
 
 @dataclass(frozen=True)
@@ -58,3 +72,60 @@ class RepositorioCadastros(Protocol):
         Tudo ou nada. Devolve quantos itens entraram em cada coleção.
         """
         ...
+
+
+class Repositorio[T](Protocol):
+    async def obter(self, id: str) -> T | None: ...
+
+    async def listar(self, **filtro: object) -> list[T]:
+        """Filtra por igualdade. Conjunto significa "um destes"; campo de lista, "contém"."""
+        ...
+
+    async def salvar(self, entidade: T) -> None:
+        """Inclui ou altera. Levanta Conflito se repetir um valor único."""
+        ...
+
+    async def salvar_se(self, entidade: T, **condicao: object) -> bool:
+        """Altera só se o gravado ainda atender à condição."""
+        ...
+
+    async def apagar(self, **filtro: object) -> None: ...
+
+
+@dataclass
+class Dados:
+    responsaveis: Repositorio[Responsavel]
+    criancas: Repositorio[Crianca]
+    periodos: Repositorio[Periodo]
+    turmas: Repositorio[Turma]
+    inscricoes: Repositorio[Inscricao]
+    equipe: Repositorio[Membro]
+    vinculos: Repositorio[PedidoVinculo]
+    temas: Repositorio[Tema]
+    cronogramas: Repositorio[Cronograma]
+    chamadas: Repositorio[Chamada]
+    planos: Repositorio[PlanoAula]
+    sessoes: Repositorio[Sessao]
+    historico: Repositorio[Historico]
+
+
+class Relogio(Protocol):
+    def agora(self) -> datetime: ...
+
+
+class Cifrador(Protocol):
+    def gerar(self, segredo: str) -> str: ...
+
+    def confere(self, segredo: str, cifrado: str) -> bool: ...
+
+
+class LimiteTentativas(Protocol):
+    async def falhas(self, chave: str) -> int: ...
+
+    async def registrar(self, chave: str) -> None: ...
+
+    async def limpar(self, chave: str) -> None: ...
+
+
+class GeradorPdf(Protocol):
+    def gerar(self, modelo: str, contexto: dict) -> bytes: ...

@@ -17,9 +17,17 @@ services:
     build: ./backend
     environment:
       MONGO_URL: mongodb://mongo:27017/?replicaSet=rs0
-      MONGO_BANCO: portal_girassol
-    ports: ["127.0.0.1:8010:8000"]
+      MONGO_BANCO: ${MONGO_BANCO:-portal_girassol}
+      CHAVE_SECRETA: ${CHAVE_SECRETA:?Crie o .env a partir do .env.example}
+      URL_PUBLICA: ${URL_PUBLICA:-http://localhost:8080}
+      COOKIE_SEGURO: ${COOKIE_SEGURO:-true}
+      # A API não é exposta: só o nginx chega até ela e informa o endereço real.
+      FORWARDED_ALLOW_IPS: "*"
     depends_on:
       mongo: {condition: service_healthy}
+  web:
+    build: ./frontend
+    ports: ["${PORTA_WEB:-127.0.0.1:8080}:80"]
+    depends_on: [api]
 volumes:
   mongo_dados:
